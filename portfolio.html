@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — AI Visual Designer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:     #0D0D0D;
+    --paper:   #F7F5F0;
+    --signal:  #FF3C1F;
+    --muted:   #B0AA9E;
+    --glass:   rgba(247,245,240,0.06);
+    --rule:    1px solid rgba(13,13,13,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2.5rem;
+    background: var(--paper);
+    border-bottom: var(--rule);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1rem;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; color: var(--muted);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 5rem;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 4rem 2.5rem 4rem 2.5rem;
+    border-right: var(--rule);
+  }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .eyebrow::before {
+    content: ''; display: block; width: 2rem; height: 1px; background: var(--signal);
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--signal);
+  }
+  .hero-body {
+    font-size: 1rem; font-weight: 300;
+    color: #555; max-width: 38ch;
+    line-height: 1.75; margin-bottom: 2.5rem;
+  }
+  .cta-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--ink); color: var(--paper);
+    padding: 0.85rem 2rem;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem;
+    font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-primary:hover { background: var(--signal); }
+  .btn-ghost {
+    font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    border-bottom: 1px solid var(--muted);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+  .hero-right {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-tile {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+    min-height: 220px;
+    background: #e8e4dc;
+  }
+  .hero-tile:nth-child(even) { border-right: none; }
+  .hero-tile:nth-child(3), .hero-tile:nth-child(4) { border-bottom: none; }
+  .hero-tile img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+    display: block;
+  }
+  .hero-tile:hover img { transform: scale(1.04); }
+  .tile-label {
+    position: absolute; bottom: 0.75rem; left: 0.75rem;
+    font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--paper); color: var(--ink);
+    padding: 0.2rem 0.5rem;
+  }
+  /* placeholder gradient tiles */
+  .tile-a { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+  .tile-b { background: linear-gradient(135deg, #2d1b00 0%, #6b3a00 60%, #ff6b00 100%); }
+  .tile-c { background: linear-gradient(135deg, #0d1b2a 0%, #1b4332 60%, #40916c 100%); }
+  .tile-d { background: linear-gradient(135deg, #1a0533 0%, #6a0572 60%, #ab47bc 100%); }
+  .tile-visual {
+    width: 100%; height: 100%; min-height: 220px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile-icon { font-size: 3rem; opacity: 0.3; }
+
+  /* ABOUT STRIP */
+  .about-strip {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    border-top: var(--rule);
+  }
+  .strip-cell {
+    padding: 2.5rem;
+    border-right: var(--rule);
+  }
+  .strip-cell:last-child { border-right: none; }
+  .strip-label {
+    font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.75rem;
+  }
+  .strip-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+  }
+
+  /* SECTION SHARED */
+  section { border-top: var(--rule); }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: var(--rule);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .section-count { font-size: 0.72rem; color: var(--muted); }
+
+  /* WORK GRID */
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .work-card {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .work-card:nth-child(3n) { border-right: none; }
+  .work-card-visual {
+    aspect-ratio: 4/3;
+    position: relative; overflow: hidden;
+  }
+  .work-card-visual img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .work-card:hover .work-card-visual img { transform: scale(1.06); }
+  .work-card-overlay {
+    position: absolute; inset: 0;
+    background: rgba(13,13,13,0);
+    display: flex; align-items: flex-end;
+    padding: 1.25rem;
+    transition: background 0.3s;
+  }
+  .work-card:hover .work-card-overlay { background: rgba(13,13,13,0.4); }
+  .overlay-tag {
+    font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--signal); color: white;
+    padding: 0.2rem 0.5rem;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .work-card:hover .overlay-tag { opacity: 1; transform: translateY(0); }
+  .work-card-info { padding: 1.25rem; }
+  .work-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem;
+  }
+  .work-card-meta { font-size: 0.75rem; color: var(--muted); }
+  /* placeholder card visuals */
+  .card-ph {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; opacity: 0.25;
+  }
+  .ph-1 { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a3e 100%); }
+  .ph-2 { background: linear-gradient(135deg, #1a0a00 0%, #5c2500 100%); }
+  .ph-3 { background: linear-gradient(135deg, #001a10 0%, #003d22 100%); }
+  .ph-4 { background: linear-gradient(135deg, #1a001a 0%, #4a0050 100%); }
+  .ph-5 { background: linear-gradient(135deg, #0a1a00 0%, #2a4a00 100%); }
+  .ph-6 { background: linear-gradient(135deg, #1a1000 0%, #4a3200 100%); }
+
+  /* TOOLS */
+  .tools-section { padding: 3rem 2.5rem; }
+  .tools-grid {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .tool-chip {
+    font-size: 0.78rem; letter-spacing: 0.06em;
+    padding: 0.5rem 1rem;
+    border: var(--rule);
+    color: var(--ink);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .tool-chip:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .tool-chip.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* PROCESS */
+  .process-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .process-step {
+    padding: 2.5rem;
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+  }
+  .process-step:nth-child(4n) { border-right: none; }
+  .process-step:nth-child(n+5) { border-bottom: none; }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--signal); margin-bottom: 1rem;
+    line-height: 1;
+  }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .step-body { font-size: 0.82rem; color: #666; line-height: 1.65; }
+
+  /* CONTACT */
+  .contact-section {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 50vh;
+  }
+  .contact-left {
+    padding: 4rem 2.5rem;
+    border-right: var(--rule);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .contact-left h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.02em; margin-bottom: 1.5rem;
+  }
+  .contact-left p { font-size: 0.9rem; color: #555; max-width: 38ch; line-height: 1.7; }
+  .contact-right {
+    padding: 4rem 2.5rem;
+    display: flex; flex-direction: column; justify-content: center; gap: 1.5rem;
+  }
+  .contact-item { border-bottom: var(--rule); padding-bottom: 1.25rem; }
+  .contact-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .contact-key { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+  .contact-val { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+  .contact-val a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--muted); transition: border-color 0.2s; }
+  .contact-val a:hover { border-color: var(--signal); color: var(--signal); }
+
+  /* FOOTER */
+  footer {
+    border-top: var(--rule);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2.5rem;
+    font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em;
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(13,13,13,0.92);
+    align-items: center; justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-inner {
+    max-width: 80vw; max-height: 85vh;
+    position: relative;
+  }
+  .lightbox-inner img { max-width: 100%; max-height: 80vh; object-fit: contain; display: block; }
+  .lightbox-close {
+    position: absolute; top: -2.5rem; right: 0;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: white; cursor: pointer; background: none; border: none;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 3rem 1.25rem; }
+    .hero-right { grid-template-columns: 1fr 1fr; min-height: 50vw; }
+    .about-strip { grid-template-columns: 1fr; }
+    .strip-cell { border-right: none; border-bottom: var(--rule); }
+    .work-grid { grid-template-columns: 1fr 1fr; }
+    .work-card:nth-child(3n) { border-right: var(--rule); }
+    .work-card:nth-child(2n) { border-right: none; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .process-step:nth-child(4n) { border-right: var(--rule); }
+    .process-step:nth-child(2n) { border-right: none; }
+    .contact-section { grid-template-columns: 1fr; }
+    .contact-left { border-right: none; border-bottom: var(--rule); }
+    .section-header { padding: 1.5rem 1.25rem 1rem; }
+    .tools-section { padding: 2rem 1.25rem; }
+    .contact-left, .contact-right { padding: 2.5rem 1.25rem; }
+    footer { padding: 1rem 1.25rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+  @media (max-width: 540px) {
+    .work-grid { grid-template-columns: 1fr; }
+    .work-card { border-right: none; }
+    .work-card:nth-child(3n) { border-right: none; }
+    .process-grid { grid-template-columns: 1fr; }
+    .process-step { border-right: none; }
+    .hero-right { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Visual Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="eyebrow">AI Visual Designer &amp; Prompt Engineer</div>
+    <h1>Visuals built<br>with <em>intention,</em><br>not chance.</h1>
+    <p class="hero-body">
+      I combine generative AI with graphic design principles to produce commercial-grade visuals — images that feel considered, composed, and ready to use.
+    </p>
+    <div class="cta-row">
+      <a href="#work" class="btn-primary">View Work</a>
+      <a href="#contact" class="btn-ghost">Get in touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-tile">
+      <div class="tile-visual tile-a"><span class="tile-icon">✦</span></div>
+      <span class="tile-label">Campaign</span>
+    </div>
+    <div class="hero-tile">
+      <div class="tile-visual tile-b"><span class="tile-icon">◈</span></div>
+      <span class="tile-label">Editorial</span>
+    </div>
+    <div class="hero-tile">
+      <div class="tile-visual tile-c"><span class="tile-icon">◉</span></div>
+      <span class="tile-label">Brand</span>
+    </div>
+    <div class="hero-tile">
+      <div class="tile-visual tile-d"><span class="tile-icon">⬡</span></div>
+      <span class="tile-label">Social</span>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="about-strip">
+  <div class="strip-cell">
+    <div class="strip-label">Specialisation</div>
+    <div class="strip-value">AI-generated commercial visuals</div>
+  </div>
+  <div class="strip-cell">
+    <div class="strip-label">Primary Tools</div>
+    <div class="strip-value">Midjourney · Flux · Firefly · Leonardo</div>
+  </div>
+  <div class="strip-cell">
+    <div class="strip-label">Availability</div>
+    <div class="strip-value">Available — Full-time remote</div>
+  </div>
+</div>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-header">
+    <span class="section-title">Selected Work</span>
+    <span class="section-count">6 projects</span>
+  </div>
+  <div class="work-grid">
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-1"><span>🌑</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Campaign</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Noir Fragrance Campaign</div>
+        <div class="work-card-meta">Midjourney · Photoshop · Luxury brand</div>
+      </div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-2"><span>🔥</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Editorial</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Harvest Editorial Series</div>
+        <div class="work-card-meta">Flux · Lightroom · Food publication</div>
+      </div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-3"><span>🌿</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Brand</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Eco Skincare Identity</div>
+        <div class="work-card-meta">Leonardo AI · Adobe Firefly · Wellness brand</div>
+      </div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-4"><span>✨</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Social</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Afrobeats Festival Visuals</div>
+        <div class="work-card-meta">Stable Diffusion · Canva · Event marketing</div>
+      </div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-5"><span>🏙️</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Commercial</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Urban Architecture Lookbook</div>
+        <div class="work-card-meta">Midjourney · Real estate developer</div>
+      </div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-visual">
+        <div class="card-ph ph-6"><span>👁️</span></div>
+        <div class="work-card-overlay"><span class="overlay-tag">Concept</span></div>
+      </div>
+      <div class="work-card-info">
+        <div class="work-card-title">Fashion Week Concept Deck</div>
+        <div class="work-card-meta">ChatGPT image gen · Flux · Fashion editorial</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section>
+  <div class="section-header">
+    <span class="section-title">Tools &amp; Platforms</span>
+  </div>
+  <div class="tools-section">
+    <div class="tools-grid">
+      <span class="tool-chip primary">Midjourney</span>
+      <span class="tool-chip primary">Flux</span>
+      <span class="tool-chip primary">Adobe Firefly</span>
+      <span class="tool-chip">Leonardo AI</span>
+      <span class="tool-chip">Stable Diffusion</span>
+      <span class="tool-chip">ChatGPT Image Gen</span>
+      <span class="tool-chip">Adobe Photoshop</span>
+      <span class="tool-chip">Lightroom</span>
+      <span class="tool-chip">Canva Pro</span>
+      <span class="tool-chip">ControlNet</span>
+      <span class="tool-chip">Runway ML</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header">
+    <span class="section-title">How I Work</span>
+  </div>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Brief Breakdown</div>
+      <p class="step-body">I read every brief carefully — understanding the brand voice, target audience, and visual references before touching any tool.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Direction Setting</div>
+      <p class="step-body">I build a visual direction first: mood, palette, lighting style, and composition logic. Prompts come after strategy, not before.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Generate &amp; Refine</div>
+      <p class="step-body">I run multiple prompt iterations, selecting and refining based on commercial quality — not just aesthetics. Every output is tested for usability.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Polish &amp; Deliver</div>
+      <p class="step-body">Final edits in Photoshop or Lightroom. I deliver consistent, print- and digital-ready files with full revision rounds as needed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-section">
+    <div class="contact-left">
+      <h2>Let's make something worth looking at.</h2>
+      <p>Open for project-based work, creative briefs, and long-term studio roles. Quick turnaround, detailed feedback welcome.</p>
+    </div>
+    <div class="contact-right">
+      <div class="contact-item">
+        <div class="contact-key">Email</div>
+        <div class="contact-val"><a href="mailto:yourname@email.com">yourname@email.com</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-key">Portfolio (external)</div>
+        <div class="contact-val"><a href="#">behance.net/yourprofile</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-key">Location</div>
+        <div class="contact-val">Lagos, Nigeria — Remote worldwide</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-key">Availability</div>
+        <div class="contact-val">Immediate start available</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>AI Visual Designer · Prompt Engineer</span>
+  <span>© 2026 — All rights reserved</span>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" onclick="closeLightbox()">✕ Close</button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+</div>
+
+<script>
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+  document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) closeLightbox();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+</body>
+</html>
